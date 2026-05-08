@@ -41,4 +41,7 @@ public class OrganizerDao implements OrganizerServices
 	        return map;
 	    }).toList();   
 	}
+
+	
+	
 }  

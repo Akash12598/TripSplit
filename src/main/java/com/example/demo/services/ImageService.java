@@ -3,109 +3,140 @@ package com.example.demo.services;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.Base64;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import com.cloudinary.Cloudinary;
+import com.example.demo.Entity.DestinationImage;
+import com.example.demo.Repository.DestinationImageRepository;
+
 
 @Service
-public class ImageService
-{
+public class ImageService {
+
     @Autowired
     private Cloudinary cloudinary;
 
-    @Value("${gemini.api.key}")
-    private String openAiKey;
+    @Autowired
+    private DestinationImageRepository repository;
 
-    public String generateImage(String destination) throws Exception
-    {
+    // 🔥 MAIN METHOD (CACHE + AI FALLBACK)
+    public String generateImage(String destination) throws Exception {
+
+        // 1️⃣ CHECK DB FIRST
+        DestinationImage existing =
+                repository.findTopByDestinationAndActiveTrue(destination);
+
+        if (existing != null) {
+            return existing.getImageUrl(); // DB HIT (NO AI CALL)
+        }
+
+        // 2️⃣ IF NOT EXISTS → GENERATE IMAGE
+        String url = createAIImage(destination);
+
+        // 3️⃣ SAVE TO DB
+        DestinationImage img = new DestinationImage();
+        img.setDestination(destination);
+        img.setImageUrl(url);
+        img.setActive(true);
+        img.setAiGenerated(true);
+        img.setVersion(1);
+
+        repository.save(img);
+
+        return url;
+    }
+
+    // 🔥 ACTUAL AI IMAGE GENERATION (YOUR ORIGINAL LOGIC)
+    private String createAIImage(String destination) throws Exception {
+
         String prompt =
-            "A real travel photograph of "
-            + destination
-            + ", famous places and natural beauty of "
-            + destination
-            + ", DSLR photography, realistic lighting, realistic sky, natural colors, travel magazine style, no cartoon, no text, no watermark";
+                "Beautiful travel destination of "
+                + destination
+                + ", cinematic lighting, ultra realistic, 4k, mountains, nature, no humans, no text";
 
-        RestTemplate restTemplate =
-                new RestTemplate();
+        String encodedPrompt =
+                URLEncoder.encode(prompt, StandardCharsets.UTF_8);
 
-        HttpHeaders headers =
-                new HttpHeaders();
+        String apiUrl =
+                "https://image.pollinations.ai/prompt/" + encodedPrompt;
 
-        headers.setContentType(
-                MediaType.APPLICATION_JSON);
+        URL url = new URL(apiUrl);
 
-        headers.setBearerAuth(openAiKey);
+        HttpURLConnection connection =
+                (HttpURLConnection) url.openConnection();
 
-        JSONObject body =
-                new JSONObject();
+        connection.setRequestMethod("GET");
 
-        body.put("model", "gpt-image-1");
+        InputStream inputStream =
+                connection.getInputStream();
 
-        body.put("prompt", prompt);
+        File file = File.createTempFile("trip_image", ".jpg");
 
-        body.put("size", "1024x1024");
-
-        JSONObject quality =
-                new JSONObject();
-
-        HttpEntity<String> request =
-                new HttpEntity<>(
-                        body.toString(),
-                        headers);
-
-        ResponseEntity<String> response =
-                restTemplate.postForEntity(
-                        "https://api.openai.com/v1/images/generations",
-                        request,
-                        String.class);
-
-        JSONObject json =
-                new JSONObject(
-                        response.getBody());
-
-        JSONArray data =
-                json.getJSONArray("data");
-
-        String b64 =
-                data.getJSONObject(0)
-                        .getString("b64_json");
-
-        byte[] imageBytes =
-                Base64.getDecoder()
-                        .decode(b64);
-
-        File file =
-                File.createTempFile(
-                        "trip",
-                        ".png");
-
-        try(FileOutputStream fos =
-                    new FileOutputStream(file))
-        {
-            fos.write(imageBytes);
+        try (FileOutputStream fos = new FileOutputStream(file)) {
+            fos.write(inputStream.readAllBytes());
         }
 
         Map uploadResult =
-                cloudinary.uploader().upload(
-                        file,
-                        Map.of(
-                                "folder",
-                                "splittrip"));
+                cloudinary.uploader().upload(file, Map.of(
+                        "folder", "splittrip"
+                ));
 
         file.delete();
 
-        return uploadResult
-                .get("secure_url")
-                .toString();
+        return uploadResult.get("secure_url").toString();
+    }
+
+    // 😡 DISLIKE → REGENERATE IMAGE
+    public String regenerateImage(String destination) throws Exception {
+
+        DestinationImage old =
+                repository.findTopByDestinationAndActiveTrue(destination);
+
+        if (old != null) {
+            old.setActive(false);
+            repository.save(old);
+        }
+
+        String url = createAIImage(destination);
+
+        DestinationImage img = new DestinationImage();
+        img.setDestination(destination);
+        img.setImageUrl(url);
+        img.setActive(true);
+        img.setAiGenerated(true);
+        img.setVersion(old == null ? 1 : old.getVersion() + 1);
+
+        repository.save(img);
+
+        return url;
+    }
+
+    // 📤 MANUAL IMAGE UPLOAD SUPPORT
+    public String saveManualImage(String destination, String cloudUrl) {
+
+        DestinationImage old =
+                repository.findTopByDestinationAndActiveTrue(destination);
+
+        if (old != null) {
+            old.setActive(false);
+            repository.save(old);
+        }
+
+        DestinationImage img = new DestinationImage();
+        img.setDestination(destination);
+        img.setImageUrl(cloudUrl);
+        img.setActive(true);
+        img.setAiGenerated(false);
+
+        repository.save(img);
+
+        return cloudUrl;
     }
 }
