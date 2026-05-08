@@ -1,7 +1,7 @@
 package com.example.demo.Entity;
 
 import java.time.LocalDate;
-import java.util.Date;
+
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,6 +16,8 @@ public class Trips
 	@Id
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
 	private Long id;
+	@Column(nullable=false)
+	private String title;
 	@Column(nullable=false)
 	private String origincity;
 	@Column(nullable=false)
@@ -33,12 +35,20 @@ public class Trips
 	private Long budget;
 	@Column(nullable=false)
 	private String description;
+	
+	private String imageurl;
 	private String dayplan;
 	public Long getId() {
 		return id;
 	}
 	public void setId(Long id) {
 		this.id = id;
+	}
+	public String getTitle() {
+		return title;
+	}
+	public void setTitle(String title) {
+		this.title = title;
 	}
 	public String getOrigincity() {
 		return origincity;
@@ -94,6 +104,12 @@ public class Trips
 	public void setDescription(String description) {
 		this.description = description;
 	}
+	public String getImageurl() {
+		return imageurl;
+	}
+	public void setImageurl(String imageurl) {
+		this.imageurl = imageurl;
+	}
 	public String getDayplan() {
 		return dayplan;
 	}
@@ -102,14 +118,9 @@ public class Trips
 	}
 	@Override
 	public String toString() {
-		return "Trips [id=" + id + ", origincity=" + origincity + ", destination=" + destination + ", startdt="
-				+ startdt + ", enddt=" + enddt + ", transport=" + transport + ", grouptype=" + grouptype
-				+ ", groupsize=" + groupsize + ", budget=" + budget + ", description=" + description + ", dayplan="
-				+ dayplan + "]";
+		return "Trips [id=" + id + ", title=" + title + ", origincity=" + origincity + ", destination=" + destination
+				+ ", startdt=" + startdt + ", enddt=" + enddt + ", transport=" + transport + ", grouptype=" + grouptype
+				+ ", groupsize=" + groupsize + ", budget=" + budget + ", description=" + description + ", imageurl="
+				+ imageurl + ", dayplan=" + dayplan + "]";
 	}
-	
-	
-	
-	
-
 }

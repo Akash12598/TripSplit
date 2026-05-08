@@ -6,5 +6,6 @@ import com.example.demo.Entity.Trips;
 
 public interface TripRepo extends JpaRepository<Trips,Long>
 {
+	
 
 }

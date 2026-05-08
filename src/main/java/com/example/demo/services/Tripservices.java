@@ -7,7 +7,8 @@ import com.example.demo.Entity.Trips;
 
 public interface Tripservices
 {
-	public void createtrip(Trips t1);
+	public void createtrip(Trips t1) throws Exception;
+
 	
 	public List<Map<String, Object>> getCustomTrips();
 

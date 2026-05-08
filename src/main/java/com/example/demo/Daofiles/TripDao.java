@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.demo.Entity.Trips;
 import com.example.demo.Repository.TripRepo;
+import com.example.demo.services.ImageService;
 import com.example.demo.services.Tripservices;
 
 @Service
@@ -16,13 +17,19 @@ public class TripDao implements Tripservices
 {
 	@Autowired
 	TripRepo tt;
+	@Autowired
+	ImageService imageService;
 
 	@Override
-	public void createtrip(Trips t1) 
+	public void createtrip(Trips t1) throws Exception
 	{
-		tt.save(t1);
-		
-		
+	    String imageUrl =
+	            imageService.generateImage(
+	                    t1.getDestination());
+
+	    t1.setImageurl(imageUrl);
+
+	    tt.save(t1);
 	}
 
 	@Override
@@ -38,6 +45,7 @@ public class TripDao implements Tripservices
         map.put("origincity",t.getOrigincity());
         map.put("groupsize",t.getGroupsize());
         map.put("StartDate", t.getStartdt());
+        map.put("imageurl", t.getImageurl());
         return map;
     })
     		.toList();

@@ -14,11 +14,12 @@ public class Userss
 	private int id;
 	private String fullname;
 	private String email;
-	private long phone;
+	private String phone;
 	private String dob;
 	private String gender;
 	private String username;
 	private String langauge;
+	private String image;
 	//private String adharphoto;
 	public int getId() {
 		return id;
@@ -38,10 +39,10 @@ public class Userss
 	public void setEmail(String email) {
 		this.email = email;
 	}
-	public long getPhone() {
+	public String getPhone() {
 		return phone;
 	}
-	public void setPhone(long phone) {
+	public void setPhone(String phone) {
 		this.phone = phone;
 	}
 	public String getDob() {
@@ -68,13 +69,16 @@ public class Userss
 	public void setLangauge(String langauge) {
 		this.langauge = langauge;
 	}
+	public String getImage() {
+		return image;
+	}
+	public void setImage(String image) {
+		this.image = image;
+	}
 	@Override
 	public String toString() {
 		return "Userss [id=" + id + ", fullname=" + fullname + ", email=" + email + ", phone=" + phone + ", dob=" + dob
-				+ ", gender=" + gender + ", username=" + username + ", langauge=" + langauge + "]";
+				+ ", gender=" + gender + ", username=" + username + ", langauge=" + langauge + ", image=" + image + "]";
 	}
-
-	
-	
 	
 }
