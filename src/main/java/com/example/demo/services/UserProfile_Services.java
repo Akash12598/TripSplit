@@ -9,10 +9,10 @@ import com.example.demo.Entity.UserProfile;
 public interface UserProfile_Services
 {
 
-	public void Register(UserProfile u1,MultipartFile image);
-	
-	public List<UserProfile>Allinfo();
-	
-	public void delete(String profileId);
+    public void Register(UserProfile u1, MultipartFile image);
+
+    public List<UserProfile> Allinfo();
+
+    public void delete(String profileId);
 
 }

@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,21 +18,23 @@ import com.example.demo.services.UserProfile_Services;
 @Service
 public class UserProfile_Dao implements UserProfile_Services
 {
-	@Autowired
-	UserProfile_Repo r1;
-	
-	@Autowired
+
+    @Autowired
+    UserProfile_Repo r1;
+
+    @Autowired
     Cloudinary cloudinary;
 
     @Override
     public void Register(UserProfile u1, MultipartFile image)
     {
+
         try
         {
+
             Map uploadResult = cloudinary.uploader().upload(
                     image.getBytes(),
-                    ObjectUtils.emptyMap()
-            );
+                    ObjectUtils.emptyMap());
 
             String imageUrl = uploadResult.get("url").toString();
 
@@ -46,28 +47,33 @@ public class UserProfile_Dao implements UserProfile_Services
         {
             throw new RuntimeException("Image Upload Failed");
         }
+
     }
 
     @Override
     public List<UserProfile> Allinfo()
     {
-        return r1.findAll();
+
+        // show only active users
+        return r1.findByIsDeletedFalse();
+
     }
-    
 
     @Override
     public void delete(String profileId)
     {
-        UserProfile user = r1.findAll()
-                .stream()
-                .filter(x -> x.getProfileId().equals(profileId))
-                .findFirst()
+
+        UserProfile user = r1.findByProfileId(profileId)
                 .orElseThrow(() -> new RuntimeException("User Not Found"));
 
+        // soft delete
         user.setIsDeleted(true);
 
+        // deleted time
         user.setDeletedAt(LocalDateTime.now());
 
         r1.save(user);
+
     }
+
 }
