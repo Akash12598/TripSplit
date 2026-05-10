@@ -14,5 +14,14 @@ public interface UserProfile_Services
     public List<UserProfile> Allinfo();
 
     public void delete(String profileId);
+    
+    public UserProfile updateProfile(
+            String profileId,
+            String fullname,
+            String bio,
+            String email,
+            String gender,
+            MultipartFile image
+    );
 
 }

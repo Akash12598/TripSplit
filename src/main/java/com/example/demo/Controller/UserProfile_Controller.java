@@ -81,5 +81,57 @@ public class UserProfile_Controller
         return ResponseEntity.ok("User Account Disabled Successfully");
 
     }
+    
+    @PutMapping("/updateProfile/{profileId}")
+
+    public ResponseEntity<Map<String, String>>
+    updateProfile(
+
+            @PathVariable String profileId,
+
+            @RequestParam("fullname")
+            String fullname,
+
+            @RequestParam("bio")
+            String bio,
+
+            @RequestParam("email")
+            String email,
+
+            @RequestParam("gender")
+            String gender,
+
+            @RequestParam(
+                    value = "profile_image_url",
+                    required = false)
+
+            MultipartFile image
+    )
+    {
+        u1.updateProfile(
+
+                profileId,
+
+                fullname,
+
+                bio,
+
+                email,
+
+                gender,
+
+                image
+        );
+
+        Map<String, String> response =
+                new HashMap<>();
+
+        response.put(
+                "message",
+                "Profile Updated Successfully"
+        );
+
+        return ResponseEntity.ok(response);
+    }
 
 }

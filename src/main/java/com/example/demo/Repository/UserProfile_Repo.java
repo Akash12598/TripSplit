@@ -8,12 +8,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.example.demo.Entity.UserProfile;
 
 public interface UserProfile_Repo extends JpaRepository<UserProfile, String>
-{
+{    
+    Optional<UserProfile> findByPhoneNumber(Long phoneNumber);
 
-    // only active users
+	Optional<UserProfile> findByUsername(String username);
+
+	// only active users
     List<UserProfile> findByIsDeletedFalse();
 
-    // find using profileId
+    // find using profileId for update data
     Optional<UserProfile> findByProfileId(String profileId);
-
 }

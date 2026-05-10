@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,54 +27,148 @@ public class UserProfile_Dao implements UserProfile_Services
     Cloudinary cloudinary;
 
     @Override
-    public void Register(UserProfile u1, MultipartFile image)
+    public void Register(
+            UserProfile u1,
+            MultipartFile image)
     {
-
         try
         {
+            /// USERNAME CHECK
+            Optional<UserProfile> existingUser =
+                    r1.findByUsername(
+                            u1.getUsername()
+                    );
 
-            Map uploadResult = cloudinary.uploader().upload(
-                    image.getBytes(),
-                    ObjectUtils.emptyMap());
+            if(existingUser.isPresent())
+            {
+                throw new RuntimeException(
+                        "Username Already Exists"
+                );
+            }
 
-            String imageUrl = uploadResult.get("url").toString();
+            /// PHONE NUMBER CHECK
+            Optional<UserProfile> existingPhone =
+                    r1.findByPhoneNumber(
+                            u1.getPhoneNumber()
+                    );
 
-            u1.setProfileImageUrl(imageUrl);
+            if(existingPhone.isPresent())
+            {
+                throw new RuntimeException(
+                        "Phone Number Already Registered"
+                );
+            }
+
+            /// IMAGE UPLOAD
+            Map uploadResult =
+                    cloudinary.uploader().upload(
+
+                            image.getBytes(),
+
+                            ObjectUtils.emptyMap()
+                    );
+
+            String imageUrl =
+                    uploadResult
+                            .get("url")
+                            .toString();
+
+            u1.setProfileImageUrl(
+                    imageUrl
+            );
 
             r1.save(u1);
-
         }
         catch (IOException e)
         {
-            throw new RuntimeException("Image Upload Failed");
+            throw new RuntimeException(
+                    "Image Upload Failed"
+            );
         }
-
     }
 
     @Override
     public List<UserProfile> Allinfo()
     {
-
-        // show only active users
         return r1.findByIsDeletedFalse();
-
     }
 
     @Override
     public void delete(String profileId)
     {
+        UserProfile user =
+                r1.findByProfileId(profileId)
 
-        UserProfile user = r1.findByProfileId(profileId)
-                .orElseThrow(() -> new RuntimeException("User Not Found"));
+                .orElseThrow(
+                        () -> new RuntimeException(
+                                "User Not Found"
+                        )
+                );
 
-        // soft delete
         user.setIsDeleted(true);
 
-        // deleted time
-        user.setDeletedAt(LocalDateTime.now());
+        user.setDeletedAt(
+                LocalDateTime.now()
+        );
 
         r1.save(user);
-
     }
 
+    @Override
+    public UserProfile updateProfile(
+            String profileId,
+            String fullname,
+            String bio,
+            String gender,
+            String email,
+            MultipartFile image)
+    {
+        try
+        {
+            UserProfile user =
+                    r1.findByProfileId(profileId)
+
+                    .orElseThrow(
+                            () -> new RuntimeException(
+                                    "User Not Found"
+                            )
+                    );
+
+            /// UPDATE DATA
+            user.setFullName(fullname);
+            user.setBio(bio);
+            user.setEmail(email);
+            user.setGender(gender);
+            
+
+            /// UPDATE IMAGE
+            if(image != null &&
+                    !image.isEmpty())
+            {
+                Map uploadResult =
+                        cloudinary.uploader().upload(image.getBytes(),
+                                ObjectUtils.emptyMap()
+                        );
+
+                String imageUrl =
+                        uploadResult
+                                .get("url")
+                                .toString();
+
+                user.setProfileImageUrl(
+                        imageUrl
+                );
+            }
+
+            user.setUpdatedAt(LocalDateTime.now());
+            return r1.save(user);
+        }
+        catch (IOException e)
+        {
+            throw new RuntimeException("Image Upload Failed");
+            
+        }
+       
+    }
+    
 }
