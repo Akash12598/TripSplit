@@ -9,6 +9,7 @@ import com.example.demo.Entity.UserProfile;
 
 public interface UserProfile_Repo extends JpaRepository<UserProfile, String>
 {    
+	//for check phone and username are unique 
     Optional<UserProfile> findByPhoneNumber(Long phoneNumber);
 
 	Optional<UserProfile> findByUsername(String username);
@@ -18,4 +19,5 @@ public interface UserProfile_Repo extends JpaRepository<UserProfile, String>
 
     // find using profileId for update data
     Optional<UserProfile> findByProfileId(String profileId);
+    
 }

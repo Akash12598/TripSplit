@@ -140,7 +140,6 @@ public class UserProfile_Dao implements UserProfile_Services
             user.setEmail(email);
             user.setGender(gender);
             
-
             /// UPDATE IMAGE
             if(image != null &&
                     !image.isEmpty())
@@ -169,6 +168,17 @@ public class UserProfile_Dao implements UserProfile_Services
             
         }
        
+    }
+
+    @Override
+    public UserProfile UserLogin(Long phoneNumber)
+    {
+        return r1.findByPhoneNumber(phoneNumber)
+
+                .filter(user -> !user.getIsDeleted())
+                .orElseThrow(() -> new RuntimeException(
+                        "User Not Found"
+                ));
     }
     
 }

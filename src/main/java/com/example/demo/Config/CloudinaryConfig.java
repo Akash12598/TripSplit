@@ -25,11 +25,9 @@ public class CloudinaryConfig
     public Cloudinary cloudinary()
     {
         Map<String, String> config = new HashMap<>();
-
         config.put("cloud_name", "dp2wpckmo");
         config.put("api_key", "163862486828768");
         config.put("api_secret", "lsLn3wqt1OGfyqVhTYoijojDM74");
-
         return new Cloudinary(config);
     }
 }

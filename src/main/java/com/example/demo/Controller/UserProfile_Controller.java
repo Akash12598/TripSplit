@@ -36,10 +36,10 @@ public class UserProfile_Controller
             @RequestParam("phone_number") Long phone_number,
             @RequestParam("profile_image_url") MultipartFile image
 
-    ) {
+    ) 
+    {
 
         UserProfile user = new UserProfile();
-
         user.setFullName(fullname);
         user.setUsername(username);
         user.setGender(gender);
@@ -50,8 +50,6 @@ public class UserProfile_Controller
         user.setState(state);
         user.setCountry(country);
         user.setPhoneNumber(phone_number);
-
-        // default values
         user.setTrustScore(0);
         user.setTotalTripsCompleted(0);
 
@@ -67,9 +65,7 @@ public class UserProfile_Controller
     @GetMapping("/UserShow")
     public List<UserProfile> show()
     {
-
         return u1.Allinfo();
-
     }
 
     @DeleteMapping("/User/Delete/{profileId}")
@@ -77,30 +73,23 @@ public class UserProfile_Controller
     {
 
         u1.delete(profileId);
-
         return ResponseEntity.ok("User Account Disabled Successfully");
 
     }
     
     @PutMapping("/updateProfile/{profileId}")
-
     public ResponseEntity<Map<String, String>>
     updateProfile(
 
             @PathVariable String profileId,
-
             @RequestParam("fullname")
             String fullname,
-
             @RequestParam("bio")
             String bio,
-
             @RequestParam("email")
             String email,
-
             @RequestParam("gender")
             String gender,
-
             @RequestParam(
                     value = "profile_image_url",
                     required = false)
@@ -129,6 +118,32 @@ public class UserProfile_Controller
         response.put(
                 "message",
                 "Profile Updated Successfully"
+        );
+
+        return ResponseEntity.ok(response);
+    }
+    
+    @PostMapping("/UserLogin")
+    public ResponseEntity<?> login(
+
+            @RequestParam("phone_number")
+            Long phoneNumber
+    )
+    {
+        UserProfile user =
+                u1.UserLogin(phoneNumber);
+
+        Map<String, Object> response =
+                new HashMap<>();
+
+        response.put(
+                "message",
+                "Login Successful"
+        );
+
+        response.put(
+                "user",
+                user
         );
 
         return ResponseEntity.ok(response);

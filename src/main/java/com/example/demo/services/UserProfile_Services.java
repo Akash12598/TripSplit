@@ -11,10 +11,13 @@ public interface UserProfile_Services
 
     public void Register(UserProfile u1, MultipartFile image);
 
+    //All Users except acount deleted
     public List<UserProfile> Allinfo();
 
+    //For Delete ac(Softly delete/Enable/Disable)
     public void delete(String profileId);
     
+    //For update profile
     public UserProfile updateProfile(
             String profileId,
             String fullname,
@@ -23,5 +26,7 @@ public interface UserProfile_Services
             String gender,
             MultipartFile image
     );
+    
+    public UserProfile UserLogin(Long phoneNumber);
 
 }

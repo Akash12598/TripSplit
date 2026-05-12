@@ -98,7 +98,8 @@ public class UserProfile {
         this.profileId = profileId;
     }
 
-    public String getUserId() {
+    public String getUserId()
+    {
         return userId;
     }
 
