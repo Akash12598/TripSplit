@@ -1,11 +1,9 @@
 package com.example.demo.services;
 
-import java.util.List;
+import java.util.Map;
 
-import com.example.demo.Entity.users;
-
-public interface Users_Services
+public interface Users_Services 
 {
-	public List<users> allinfo();
+	public Map<String, Object> UserLogin(Long phoneNumber);
 
 }

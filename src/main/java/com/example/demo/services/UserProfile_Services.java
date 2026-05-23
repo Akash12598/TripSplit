@@ -24,8 +24,7 @@ public interface UserProfile_Services
             String bio,
             String email,
             String gender,
-            MultipartFile image
-    );
+            MultipartFile image);
     
     public UserProfile UserLogin(Long phoneNumber);
 

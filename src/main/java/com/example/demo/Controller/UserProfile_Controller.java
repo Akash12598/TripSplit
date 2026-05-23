@@ -38,7 +38,6 @@ public class UserProfile_Controller
 
     ) 
     {
-
         UserProfile user = new UserProfile();
         user.setFullName(fullname);
         user.setUsername(username);
@@ -90,31 +89,11 @@ public class UserProfile_Controller
             String email,
             @RequestParam("gender")
             String gender,
-            @RequestParam(
-                    value = "profile_image_url",
-                    required = false)
-
-            MultipartFile image
-    )
+            @RequestParam(value = "profile_image_url",required = false)MultipartFile image)
     {
-        u1.updateProfile(
-
-                profileId,
-
-                fullname,
-
-                bio,
-
-                email,
-
-                gender,
-
-                image
-        );
-
+        u1.updateProfile(profileId,fullname,bio,email,gender,image);
         Map<String, String> response =
                 new HashMap<>();
-
         response.put(
                 "message",
                 "Profile Updated Successfully"
@@ -123,30 +102,6 @@ public class UserProfile_Controller
         return ResponseEntity.ok(response);
     }
     
-    @PostMapping("/UserLogin")
-    public ResponseEntity<?> login(
-
-            @RequestParam("phone_number")
-            Long phoneNumber
-    )
-    {
-        UserProfile user =
-                u1.UserLogin(phoneNumber);
-
-        Map<String, Object> response =
-                new HashMap<>();
-
-        response.put(
-                "message",
-                "Login Successful"
-        );
-
-        response.put(
-                "user",
-                user
-        );
-
-        return ResponseEntity.ok(response);
-    }
+  
 
 }

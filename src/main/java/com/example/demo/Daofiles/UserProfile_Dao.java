@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 import com.example.demo.Entity.UserProfile;
+
 import com.example.demo.Repository.UserProfile_Repo;
 import com.example.demo.services.UserProfile_Services;
 
@@ -23,6 +25,7 @@ public class UserProfile_Dao implements UserProfile_Services
     @Autowired
     UserProfile_Repo r1;
 
+ 
     @Autowired
     Cloudinary cloudinary;
 
@@ -46,7 +49,7 @@ public class UserProfile_Dao implements UserProfile_Services
                 );
             }
 
-            /// PHONE NUMBER CHECK
+            /// PHONE CHECK
             Optional<UserProfile> existingPhone =
                     r1.findByPhoneNumber(
                             u1.getPhoneNumber()
@@ -60,24 +63,30 @@ public class UserProfile_Dao implements UserProfile_Services
             }
 
             /// IMAGE UPLOAD
-            Map uploadResult =
-                    cloudinary.uploader().upload(
+            if(image != null && !image.isEmpty())
+            {
+                Map uploadResult =
+                        cloudinary.uploader().upload(
+                                image.getBytes(),
+                                ObjectUtils.emptyMap()
+                        );
+                String imageUrl =
+                        uploadResult
+                                .get("url")
+                                .toString();
 
-                            image.getBytes(),
+                u1.setProfileImageUrl(imageUrl);
+            }
 
-                            ObjectUtils.emptyMap()
-                    );
-
-            String imageUrl =
-                    uploadResult
-                            .get("url")
-                            .toString();
-
-            u1.setProfileImageUrl(
-                    imageUrl
+           
+            u1.setCreatedAt(
+                    LocalDateTime.now()
             );
 
-            r1.save(u1);
+            
+            UserProfile savedProfile =
+                    r1.save(u1);
+            
         }
         catch (IOException e)
         {
@@ -136,16 +145,20 @@ public class UserProfile_Dao implements UserProfile_Services
 
             /// UPDATE DATA
             user.setFullName(fullname);
+
             user.setBio(bio);
+
             user.setEmail(email);
+
             user.setGender(gender);
-            
+
             /// UPDATE IMAGE
             if(image != null &&
                     !image.isEmpty())
             {
                 Map uploadResult =
-                        cloudinary.uploader().upload(image.getBytes(),
+                        cloudinary.uploader().upload(
+                                image.getBytes(),
                                 ObjectUtils.emptyMap()
                         );
 
@@ -154,9 +167,7 @@ public class UserProfile_Dao implements UserProfile_Services
                                 .get("url")
                                 .toString();
 
-                user.setProfileImageUrl(
-                        imageUrl
-                );
+                user.setProfileImageUrl(imageUrl);
             }
 
             user.setUpdatedAt(LocalDateTime.now());
@@ -164,21 +175,23 @@ public class UserProfile_Dao implements UserProfile_Services
         }
         catch (IOException e)
         {
-            throw new RuntimeException("Image Upload Failed");
-            
+            throw new RuntimeException(
+                    "Image Upload Failed"
+            );
         }
-       
     }
-
     @Override
     public UserProfile UserLogin(Long phoneNumber)
     {
         return r1.findByPhoneNumber(phoneNumber)
 
                 .filter(user -> !user.getIsDeleted())
-                .orElseThrow(() -> new RuntimeException(
-                        "User Not Found"
-                ));
+
+                .orElseThrow(
+                        () -> new RuntimeException(
+                                "User Not Found"
+                        )
+                );
     }
-    
+
 }

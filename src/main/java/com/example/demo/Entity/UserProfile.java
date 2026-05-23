@@ -90,10 +90,6 @@ public class UserProfile {
 
         this.createdAt = LocalDateTime.now();
     }
-    public String getProfileId() {
-        return profileId;
-    }
-
     public void setProfileId(String profileId) {
         this.profileId = profileId;
     }
@@ -242,4 +238,5 @@ public class UserProfile {
     public void setIsDeleted(Boolean isDeleted) {
         this.isDeleted = isDeleted;
     }
+	
 }
