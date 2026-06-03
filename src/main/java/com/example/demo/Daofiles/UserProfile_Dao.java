@@ -30,9 +30,7 @@ public class UserProfile_Dao implements UserProfile_Services
     Cloudinary cloudinary;
 
     @Override
-    public void Register(
-            UserProfile u1,
-            MultipartFile image)
+    public void Register(UserProfile u1,MultipartFile image)
     {
         try
         {

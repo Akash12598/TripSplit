@@ -1,5 +1,5 @@
 package com.example.demo.Daofiles;
-
+import com.example.demo.services.Jwt_Token_Service;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.HashMap;
@@ -25,6 +25,9 @@ public class Users_Dao implements Users_Services
 
     @Autowired
     private UsersRepo usersRepo;
+    
+    @Autowired
+    private Jwt_Token_Service jwtService;
 
     @Override
     public Map<String, Object> UserLogin(Long phoneNumber)
@@ -54,10 +57,13 @@ public class Users_Dao implements Users_Services
             }
             user.setLast_login_At(LocalDateTime.now());
             usersRepo.save(user);
+          String token = jwtService.generateToken(existingUser.getUserId());
             
             
             // RESPONSE
             response.put("message", "LOGIN SUCCESSFUL");
+            response.put("userId", existingUser.getUserId());
+            response.put("token", token);
             response.put("userId", existingUser.getUserId());
             response.put("fullName", existingUser.getFullName());
             response.put("username", existingUser.getUsername());

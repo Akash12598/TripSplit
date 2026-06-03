@@ -21,4 +21,14 @@ public class IdGenerator {
                 .substring(0, 8)
                 .toUpperCase();
     }
+    
+    //TRIPS ID
+    public static String generatedTripId()
+    {
+    	return "TI" + UUID.randomUUID()
+    	.toString()
+    	.replace("-", "")
+    	.substring(0,8)
+    	.toUpperCase();
+    }
 }

@@ -16,19 +16,18 @@ public class ImageController
 	@Autowired
     private ImageService service;
 
-    // 🔥 GET IMAGE (CACHE + AI fallback)
+    
     @GetMapping("/{destination}")
     public String getImage(@PathVariable String destination) throws Exception {
         return service.generateImage(destination);
     }
 
-    // 😡 DISLIKE → regenerate
     @PostMapping("/regenerate/{destination}")
     public String regenerate(@PathVariable String destination) throws Exception {
         return service.regenerateImage(destination);
     }
 
-    // 📤 manual upload
+   
     @PostMapping("/upload")
     public String upload(@RequestParam String destination,
                          @RequestParam String imageUrl) {

@@ -1,126 +1,328 @@
 package com.example.demo.Entity;
 
-import java.time.LocalDate;
-
+import java.sql.Date;
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+
 
 @Entity
+@Table(name = "trips")
 public class Trips
 {
-	
-	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	private Long id;
-	@Column(nullable=false)
-	private String title;
-	@Column(nullable=false)
-	private String origincity;
-	@Column(nullable=false)
-	private String destination;
-	@Column(nullable=false)
-	private LocalDate startdt;
-	private LocalDate enddt;
-	@Column(nullable=false)
-	private String transport;
-	@Column(nullable=false)
-	private String grouptype;
-	@Column(nullable=false)
-	private int groupsize;
-	@Column(nullable=false)
-	private Long budget;
-	@Column(nullable=false)
-	private String description;
-	
-	private String imageurl;
-	private String dayplan;
-	public Long getId() {
-		return id;
+
+    @Id
+    private String tripId;
+
+    @Column(name = "created_by_user_id")
+    private String createdByUserId;
+
+    @ManyToOne
+    @JoinColumn(name = "created_by_user_id", referencedColumnName = "user_id", insertable = false, updatable = false)
+    private Users createdByUser;
+
+    private String tripType;
+
+    private String title;
+
+    private String originCity;
+
+    private String originState;
+
+    private String destinationCity;
+
+    private String destinationState;
+
+    private String destinationCountry;
+
+    private Date startDate;
+
+    private Date endDate;
+
+    private String isDateOnHold;
+
+    private int durationDays;
+
+    private String transportMode;
+
+    private String allowedGender;
+
+    private Long estimatedBudgetPerPerson;
+
+    private int maxPerson;
+
+    private String description;
+
+    private String coverImageUrl;
+
+    private String tripStatus;
+
+    private int currentMemberCount;
+
+    private int remainingSpots;
+
+    private String visibility;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime deletedAt;
+
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    public void generateIds()
+    {
+        if(this.tripId == null)
+        {
+            this.tripId = "TI-" +
+
+                    UUID.randomUUID()
+                    .toString()
+                    .replace("-", "")
+                    .substring(0, 8)
+                    .toUpperCase();
+        }
+
+        this.createdAt = LocalDateTime.now();
+    }
+
+	public String getTripId() {
+		return tripId;
 	}
-	public void setId(Long id) {
-		this.id = id;
+
+	public void setTripId(String tripId) {
+		this.tripId = tripId;
 	}
+
+	public String getCreatedByUserId() {
+		return createdByUserId;
+	}
+
+	public void setCreatedByUserId(String createdByUserId) {
+		this.createdByUserId = createdByUserId;
+	}
+
+	public Users getCreatedByUser() {
+		return createdByUser;
+	}
+
+	public void setCreatedByUser(Users createdByUser) {
+		this.createdByUser = createdByUser;
+	}
+
+	public String getTripType() {
+		return tripType;
+	}
+
+	public void setTripType(String tripType) {
+		this.tripType = tripType;
+	}
+
 	public String getTitle() {
 		return title;
 	}
+
 	public void setTitle(String title) {
 		this.title = title;
 	}
-	public String getOrigincity() {
-		return origincity;
+
+	public String getOriginCity() {
+		return originCity;
 	}
-	public void setOrigincity(String origincity) {
-		this.origincity = origincity;
+
+	public void setOriginCity(String originCity) {
+		this.originCity = originCity;
 	}
-	public String getDestination() {
-		return destination;
+
+	public String getOriginState() {
+		return originState;
 	}
-	public void setDestination(String destination) {
-		this.destination = destination;
+
+	public void setOriginState(String originState) {
+		this.originState = originState;
 	}
-	public LocalDate getStartdt() {
-		return startdt;
+
+	public String getDestinationCity() {
+		return destinationCity;
 	}
-	public void setStartdt(LocalDate startdt) {
-		this.startdt = startdt;
+
+	public void setDestinationCity(String destinationCity) {
+		this.destinationCity = destinationCity;
 	}
-	public LocalDate getEnddt() {
-		return enddt;
+
+	public String getDestinationState() {
+		return destinationState;
 	}
-	public void setEnddt(LocalDate enddt) {
-		this.enddt = enddt;
+
+	public void setDestinationState(String destinationState) {
+		this.destinationState = destinationState;
 	}
-	public String getTransport() {
-		return transport;
+
+	public String getDestinationCountry() {
+		return destinationCountry;
 	}
-	public void setTransport(String transport) {
-		this.transport = transport;
+
+	public void setDestinationCountry(String destinationCountry) {
+		this.destinationCountry = destinationCountry;
 	}
-	public String getGrouptype() {
-		return grouptype;
+
+	public Date getStartDate() {
+		return startDate;
 	}
-	public void setGrouptype(String grouptype) {
-		this.grouptype = grouptype;
+
+	public void setStartDate(Date startDate) {
+		this.startDate = startDate;
 	}
-	public int getGroupsize() {
-		return groupsize;
+
+	public Date getEndDate() {
+		return endDate;
 	}
-	public void setGroupsize(int groupsize) {
-		this.groupsize = groupsize;
+
+	public void setEndDate(Date endDate) {
+		this.endDate = endDate;
 	}
-	public Long getBudget() {
-		return budget;
+
+	public String getIsDateOnHold() {
+		return isDateOnHold;
 	}
-	public void setBudget(Long budget) {
-		this.budget = budget;
+
+	public void setIsDateOnHold(String isDateOnHold) {
+		this.isDateOnHold = isDateOnHold;
 	}
+
+	public int getDurationDays() {
+		return durationDays;
+	}
+
+	public void setDurationDays(int durationDays) {
+		this.durationDays = durationDays;
+	}
+
+	public String getTransportMode() {
+		return transportMode;
+	}
+
+	public void setTransportMode(String transportMode) {
+		this.transportMode = transportMode;
+	}
+
+	public String getAllowedGender() {
+		return allowedGender;
+	}
+
+	public void setAllowedGender(String allowedGender) {
+		this.allowedGender = allowedGender;
+	}
+
+	public Long getEstimatedBudgetPerPerson() {
+		return estimatedBudgetPerPerson;
+	}
+
+	public void setEstimatedBudgetPerPerson(Long estimatedBudgetPerPerson) {
+		this.estimatedBudgetPerPerson = estimatedBudgetPerPerson;
+	}
+
+	public int getMaxPerson() {
+		return maxPerson;
+	}
+
+	public void setMaxPerson(int maxPerson) {
+		this.maxPerson = maxPerson;
+	}
+
 	public String getDescription() {
 		return description;
 	}
+
 	public void setDescription(String description) {
 		this.description = description;
 	}
-	public String getImageurl() {
-		return imageurl;
+
+	public String getCoverImageUrl() {
+		return coverImageUrl;
 	}
-	public void setImageurl(String imageurl) {
-		this.imageurl = imageurl;
+
+	public void setCoverImageUrl(String coverImageUrl) {
+		this.coverImageUrl = coverImageUrl;
 	}
-	public String getDayplan() {
-		return dayplan;
+
+	public String getTripStatus() {
+		return tripStatus;
 	}
-	public void setDayplan(String dayplan) {
-		this.dayplan = dayplan;
+
+	public void setTripStatus(String tripStatus) {
+		this.tripStatus = tripStatus;
 	}
+
+	public int getCurrentMemberCount() {
+		return currentMemberCount;
+	}
+
+	public void setCurrentMemberCount(int currentMemberCount) {
+		this.currentMemberCount = currentMemberCount;
+	}
+
+	public int getRemainingSpots() {
+		return remainingSpots;
+	}
+
+	public void setRemainingSpots(int remainingSpots) {
+		this.remainingSpots = remainingSpots;
+	}
+
+	public String getVisibility() {
+		return visibility;
+	}
+
+	public void setVisibility(String visibility) {
+		this.visibility = visibility;
+	}
+
+	public LocalDateTime getCreatedAt() {
+		return createdAt;
+	}
+
+	public void setCreatedAt(LocalDateTime createdAt) {
+		this.createdAt = createdAt;
+	}
+
+	public LocalDateTime getDeletedAt() {
+		return deletedAt;
+	}
+
+	public void setDeletedAt(LocalDateTime deletedAt) {
+		this.deletedAt = deletedAt;
+	}
+
+	public LocalDateTime getUpdatedAt() {
+		return updatedAt;
+	}
+
+	public void setUpdatedAt(LocalDateTime updatedAt) {
+		this.updatedAt = updatedAt;
+	}
+
 	@Override
 	public String toString() {
-		return "Trips [id=" + id + ", title=" + title + ", origincity=" + origincity + ", destination=" + destination
-				+ ", startdt=" + startdt + ", enddt=" + enddt + ", transport=" + transport + ", grouptype=" + grouptype
-				+ ", groupsize=" + groupsize + ", budget=" + budget + ", description=" + description + ", imageurl="
-				+ imageurl + ", dayplan=" + dayplan + "]";
+		return "Trips [tripId=" + tripId + ", createdByUserId=" + createdByUserId + ", tripType=" + tripType
+				+ ", title=" + title + ", originCity=" + originCity + ", originState=" + originState
+				+ ", destinationCity=" + destinationCity + ", destinationState=" + destinationState
+				+ ", destinationCountry=" + destinationCountry + ", startDate=" + startDate + ", endDate=" + endDate
+				+ ", isDateOnHold=" + isDateOnHold + ", durationDays=" + durationDays + ", transportMode="
+				+ transportMode + ", allowedGender=" + allowedGender + ", estimatedBudgetPerPerson="
+				+ estimatedBudgetPerPerson + ", maxPerson=" + maxPerson + ", description=" + description
+				+ ", coverImageUrl=" + coverImageUrl + ", tripStatus=" + tripStatus + ", currentMemberCount="
+				+ currentMemberCount + ", remainingSpots=" + remainingSpots + ", visibility=" + visibility
+				+ ", createdAt=" + createdAt + ", deletedAt=" + deletedAt + ", updatedAt=" + updatedAt + "]";
 	}
+
+    
+    
 }
